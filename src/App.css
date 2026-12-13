@@ -1,0 +1,283 @@
+
+import { useMemo, useState } from "react";
+import "./App.css";
+
+const tutors = [
+  {
+    id: 1,
+    name: "Smt. Ananya Sharma",
+    dance: "Bharatanatyam",
+    city: "Hyderabad",
+    mode: "Online & Offline",
+    experience: "8 years",
+    description: "Traditional Bharatanatyam training for beginners and intermediate students."
+  },
+  {
+    id: 2,
+    name: "Sri Karthik Rao",
+    dance: "Kuchipudi",
+    city: "Hyderabad",
+    mode: "Offline",
+    experience: "10 years",
+    description: "Learn the graceful movements and expressive storytelling of Kuchipudi."
+  },
+  {
+    id: 3,
+    name: "Smt. Meera Devi",
+    dance: "Perini Natyam",
+    city: "Warangal",
+    mode: "Online",
+    experience: "6 years",
+    description: "Explore the traditional energy and heritage of Perini Natyam."
+  },
+  {
+    id: 4,
+    name: "Smt. Kavya Nair",
+    dance: "Kathak",
+    city: "Bengaluru",
+    mode: "Online & Offline",
+    experience: "7 years",
+    description: "Discover rhythm, footwork and storytelling through Kathak."
+  }
+];
+
+const danceForms = [
+  "Bharatanatyam",
+  "Kuchipudi",
+  "Perini Natyam",
+  "Kathak",
+  "Odissi",
+  "Mohiniyattam",
+  "Kathakali"
+];
+
+function App() {
+  const [search, setSearch] = useState("");
+  const [dance, setDance] = useState("All");
+  const [mode, setMode] = useState("All");
+  const [selectedTutor, setSelectedTutor] = useState(null);
+
+  const filteredTutors = useMemo(() => {
+    return tutors.filter((tutor) => {
+      const query = search.toLowerCase();
+
+      const matchesSearch =
+        tutor.name.toLowerCase().includes(query) ||
+        tutor.dance.toLowerCase().includes(query) ||
+        tutor.city.toLowerCase().includes(query);
+
+      const matchesDance =
+        dance === "All" || tutor.dance === dance;
+
+      const matchesMode =
+        mode === "All" ||
+        tutor.mode.includes(mode);
+
+      return matchesSearch && matchesDance && matchesMode;
+    });
+  }, [search, dance, mode]);
+
+  return (
+    <div className="app">
+      <header className="navbar">
+        <a className="brand" href="#home">
+          <span className="brand-icon">नृत्य</span>
+          <span>NrityaGuru</span>
+        </a>
+
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#dances">Dance Forms</a>
+          <a href="#tutors">Find a Guru</a>
+        </nav>
+
+        <a className="nav-button" href="#tutors">
+          Explore Classes
+        </a>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-content">
+            <span className="eyebrow">
+              CELEBRATING INDIAN CLASSICAL DANCE
+            </span>
+
+            <h1>
+              Discover Your Guru.
+              <br />
+              <span>Begin Your Journey.</span>
+            </h1>
+
+            <p>
+              Connect with passionate classical dance tutors.
+              Discover your art, learn from experienced gurus
+              and keep India's cultural traditions alive.
+            </p>
+
+            <a className="primary-button" href="#tutors">
+              Find Your Guru →
+            </a>
+          </div>
+        </section>
+
+        <section className="intro" id="dances">
+          <span className="eyebrow">OUR TRADITIONS</span>
+          <h2>Explore Classical Dance Forms</h2>
+          <p>
+            Every dance form tells a beautiful story.
+            Find the tradition that inspires you.
+          </p>
+
+          <div className="dance-grid">
+            {danceForms.map((form) => (
+              <button
+                className="dance-card"
+                key={form}
+                onClick={() => {
+                  setDance(form);
+                  document.getElementById("tutors")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <span className="dance-symbol">✦</span>
+                <span>{form}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="tutors-section" id="tutors">
+          <div className="section-heading">
+            <span className="eyebrow">LEARN FROM THE BEST</span>
+            <h2>Find Your Dance Guru</h2>
+            <p>Explore tutors and discover your next learning journey.</p>
+          </div>
+
+          <div className="search-panel">
+            <input
+              type="search"
+              placeholder="Search tutor, dance form or city..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+
+            <select
+              value={dance}
+              onChange={(event) => setDance(event.target.value)}
+            >
+              <option value="All">All Dance Forms</option>
+              {danceForms.map((form) => (
+                <option key={form} value={form}>
+                  {form}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={mode}
+              onChange={(event) => setMode(event.target.value)}
+            >
+              <option value="All">All Class Modes</option>
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+            </select>
+          </div>
+
+          <div className="tutor-grid">
+            {filteredTutors.map((tutor) => (
+              <article className="tutor-card" key={tutor.id}>
+                <div className="tutor-image">
+                  <span>✦</span>
+                </div>
+
+                <div className="tutor-info">
+                  <span className="tutor-dance">{tutor.dance}</span>
+                  <h3>{tutor.name}</h3>
+                  <p>{tutor.description}</p>
+
+                  <div className="tutor-details">
+                    <span>📍 {tutor.city}</span>
+                    <span>🎓 {tutor.experience}</span>
+                    <span>💻 {tutor.mode}</span>
+                  </div>
+
+                  <button
+                    className="outline-button"
+                    onClick={() => setSelectedTutor(tutor)}
+                  >
+                    View Profile
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {filteredTutors.length === 0 && (
+            <p className="no-results">
+              No tutors found. Try another search.
+            </p>
+          )}
+        </section>
+
+        <section className="join-section">
+          <span className="eyebrow">KEEP THE ART ALIVE</span>
+          <h2>Every Guru Has a Story. Every Student Has a Journey.</h2>
+          <p>
+            Discover the beauty of Indian classical dance
+            with NrityaGuru.
+          </p>
+          <a href="#tutors" className="primary-button">
+            Explore Tutors →
+          </a>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <h2>NrityaGuru</h2>
+        <p>Discover Your Guru. Begin Your Journey.</p>
+        <p>© {new Date().getFullYear()} NrityaGuru. All rights reserved.</p>
+      </footer>
+
+      {selectedTutor && (
+        <div
+          className="modal-overlay"
+          onClick={() => setSelectedTutor(null)}
+        >
+          <div
+            className="tutor-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="close-button"
+              onClick={() => setSelectedTutor(null)}
+            >
+              ✕
+            </button>
+
+            <span className="eyebrow">TUTOR PROFILE</span>
+            <h2>{selectedTutor.name}</h2>
+            <p><strong>Dance:</strong> {selectedTutor.dance}</p>
+            <p><strong>Location:</strong> {selectedTutor.city}</p>
+            <p><strong>Experience:</strong> {selectedTutor.experience}</p>
+            <p><strong>Mode:</strong> {selectedTutor.mode}</p>
+            <p>{selectedTutor.description}</p>
+
+            <p className="demo-note">
+              Demo profile. Real booking is not available yet.
+            </p>
+
+            <button
+              className="primary-button"
+              onClick={() => setSelectedTutor(null)}
+            >
+              Close Profile
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
